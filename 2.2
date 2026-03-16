@@ -1,0 +1,293 @@
+//Matrix.h
+#pragma once
+#include <iostream>
+
+using namespace std;
+
+class Matrix
+{
+private:
+
+    int** data;   // вказівник на масив вказівників (елементи матриці)
+    int rows;     // кількість рядків
+    int cols;     // кількість стовпців
+
+public:
+
+    // методи доступу
+    int GetRows() const { return rows; }
+    int GetCols() const { return cols; }
+
+    void SetSize(int r, int c);
+
+    // конструктори
+    Matrix();                // конструктор за замовчуванням
+    Matrix(int n);           // конструктор квадратної матриці
+    Matrix(int r, int c);    // конструктор прямокутної матриці
+    Matrix(const Matrix& m); // конструктор копіювання
+
+    // деструктор
+    ~Matrix();
+
+    // оператор присвоєння
+    Matrix& operator=(const Matrix& m);
+
+    // складені оператори
+    Matrix& operator+=(const Matrix& m);
+    Matrix& operator-=(const Matrix& m);
+    Matrix& operator*=(const Matrix& m);
+
+    // бінарні оператори (дружні функції)
+    friend Matrix operator+(const Matrix& a, const Matrix& b);
+    friend Matrix operator-(const Matrix& a, const Matrix& b);
+    friend Matrix operator*(const Matrix& a, const Matrix& b);
+
+    // потокові оператори введення/виведення
+    friend ostream& operator<<(ostream& out, const Matrix& m);
+    friend istream& operator>>(istream& in, Matrix& m);
+};
+//Matrix.cpp
+#include "Matrix.h"
+
+// конструктор за замовчуванням
+Matrix::Matrix()
+{
+    rows = 0;
+    cols = 0;
+    data = nullptr;
+}
+
+// конструктор квадратної матриці
+Matrix::Matrix(int n)
+{
+    rows = cols = n;
+
+    data = new int* [rows];
+
+    for (int i = 0; i < rows; i++)
+    {
+        data[i] = new int[cols];
+
+        for (int j = 0; j < cols; j++)
+            data[i][j] = 0;
+    }
+}
+
+// конструктор прямокутної матриці
+Matrix::Matrix(int r, int c)
+{
+    rows = r;
+    cols = c;
+
+    data = new int* [rows];
+
+    for (int i = 0; i < rows; i++)
+    {
+        data[i] = new int[cols];
+
+        for (int j = 0; j < cols; j++)
+            data[i][j] = 0;
+    }
+}
+
+// конструктор копіювання
+Matrix::Matrix(const Matrix& m)
+{
+    rows = m.rows;
+    cols = m.cols;
+
+    data = new int* [rows];
+
+    for (int i = 0; i < rows; i++)
+    {
+        data[i] = new int[cols];
+
+        for (int j = 0; j < cols; j++)
+            data[i][j] = m.data[i][j];
+    }
+}
+
+// деструктор – звільнення пам'яті
+Matrix::~Matrix()
+{
+    for (int i = 0; i < rows; i++)
+        delete[] data[i];
+
+    delete[] data;
+}
+
+// оператор присвоєння
+Matrix& Matrix::operator=(const Matrix& m)
+{
+    if (this == &m)
+        return *this;
+
+    for (int i = 0; i < rows; i++)
+        delete[] data[i];
+
+    delete[] data;
+
+    rows = m.rows;
+    cols = m.cols;
+
+    data = new int* [rows];
+
+    for (int i = 0; i < rows; i++)
+    {
+        data[i] = new int[cols];
+
+        for (int j = 0; j < cols; j++)
+            data[i][j] = m.data[i][j];
+    }
+
+    return *this;
+}
+
+// оператор додавання матриць
+Matrix operator+(const Matrix& a, const Matrix& b)
+{
+    Matrix t(a.rows, a.cols);
+
+    for (int i = 0; i < a.rows; i++)
+        for (int j = 0; j < a.cols; j++)
+            t.data[i][j] = a.data[i][j] + b.data[i][j];
+
+    return t;
+}
+
+// оператор віднімання матриць
+Matrix operator-(const Matrix& a, const Matrix& b)
+{
+    Matrix t(a.rows, a.cols);
+
+    for (int i = 0; i < a.rows; i++)
+        for (int j = 0; j < a.cols; j++)
+            t.data[i][j] = a.data[i][j] - b.data[i][j];
+
+    return t;
+}
+
+// оператор множення матриць
+Matrix operator*(const Matrix& a, const Matrix& b)
+{
+    Matrix t(a.rows, b.cols);
+
+    for (int i = 0; i < a.rows; i++)
+        for (int j = 0; j < b.cols; j++)
+        {
+            t.data[i][j] = 0;
+
+            for (int k = 0; k < a.cols; k++)
+                t.data[i][j] += a.data[i][k] * b.data[k][j];
+        }
+
+    return t;
+}
+
+// складений оператор додавання
+Matrix& Matrix::operator+=(const Matrix& m)
+{
+    *this = *this + m;
+    return *this;
+}
+
+// складений оператор віднімання
+Matrix& Matrix::operator-=(const Matrix& m)
+{
+    *this = *this - m;
+    return *this;
+}
+
+// складений оператор множення
+Matrix& Matrix::operator*=(const Matrix& m)
+{
+    *this = *this * m;
+    return *this;
+}
+
+// оператор виведення матриці
+ostream& operator<<(ostream& out, const Matrix& m)
+{
+    for (int i = 0; i < m.rows; i++)
+    {
+        for (int j = 0; j < m.cols; j++)
+            out << m.data[i][j] << " ";
+
+        out << endl;
+    }
+
+    return out;
+}
+
+// оператор введення матриці
+istream& operator>>(istream& in, Matrix& m)
+{
+    for (int i = 0; i < m.rows; i++)
+        for (int j = 0; j < m.cols; j++)
+            in >> m.data[i][j];
+
+    return in;
+}
+//main.cpp
+#include <iostream>
+#include "Matrix.h"
+using namespace std;
+
+int main()
+{
+    // створення об'єктів різними конструкторами
+    Matrix A(2, 2);   // матриця 2x2
+    Matrix B(2, 2);   // матриця 2x2
+    Matrix C;        // конструктор за замовчуванням
+
+    cout << "Enter matrix A:" << endl;
+    cin >> A;        // введення елементів матриці
+
+    cout << "Enter matrix B:" << endl;
+    cin >> B;
+
+    cout << endl;
+
+    cout << "Matrix A:" << endl;
+    cout << A;       // виведення матриці
+
+    cout << "Matrix B:" << endl;
+    cout << B;
+
+    // демонстрація операцій над матрицями
+    C = A + B;
+    cout << "A + B:" << endl;
+    cout << C;
+
+    C = A - B;
+    cout << "A - B:" << endl;
+    cout << C;
+
+    C = A * B;
+    cout << "A * B:" << endl;
+    cout << C;
+
+    // демонстрація складених операторів
+    A += B;
+    cout << "A += B:" << endl;
+    cout << A;
+
+    A -= B;
+    cout << "A -= B:" << endl;
+    cout << A;
+
+    A *= B;
+    cout << "A *= B:" << endl;
+    cout << A;
+
+    cout << endl;
+
+    // визначення розміру класу
+    cout << "Size of Matrix class: " << sizeof(Matrix) << " bytes" << endl;
+
+#pragma pack(push,1)
+    cout << "Size with #pragma pack(1): " << sizeof(Matrix) << " bytes" << endl;
+#pragma pack(pop)
+
+    return 0;
+}
